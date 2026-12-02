@@ -1279,14 +1279,23 @@ button{transition-property:transform,background-color,border-color,color,box-sha
 <script>
 /* 引导器：优先取同源打包文件；失败或超时自动切备用直链，避免卡在加载页 */
 (function(){
-  var SRC=['https://aka.doubaocdn.com/s/XvDFHeTgKC','./app.bundle.js?v=28'];
+  var SRC=['./app.bundle.js?v=29'];
   var i=0,timer=null;
   window.__appStarted=function(){ if(timer){clearTimeout(timer);timer=null;} };
   function setSub(t,retry){
     var el=document.getElementById('loaderSub'); if(el)el.textContent=t;
     if(retry){ var l=document.getElementById('loader'); if(l)l.onclick=function(){location.reload();}; }
   }
+  /* 失效的图片链接不报错、不显示碎图：直接移除主图/缩略图 */
+  document.addEventListener('error',function(e){
+    var t=e.target;
+    if(t && t.tagName==='IMG'){
+      var b=t.closest&&t.closest('.dp-thumb'); if(b)b.remove(); else if(t.remove)t.remove();
+      e.stopPropagation();
+    }
+  },true);
   window.addEventListener('error',function(e){
+    if(e.target && e.target.tagName==='IMG') return;
     if(!window.__geoBooted) setSub('加载出错：'+(e.message||'脚本错误'),true);
   });
   function load(){
