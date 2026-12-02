@@ -14,22 +14,8 @@ jobs:
         run: curl -sL "https://aka.doubaocdn.com/s/w1LlGuXCYB" -o index.html
       - name: fetch relief texture
         run: curl -sL "https://aka.doubaocdn.com/s/sEbCNNdUdc" -o textures/earth_relief_2k.jpg
-      - name: patch surface URLs in bundle
-        run: |
-          python3 - <<'PY'
-          p = 'app.bundle.js'
-          b = open(p, encoding='utf-8').read()
-          repl = {
-            'https://aka.doubaocdn.com/s/8SLODFrcWs': 'https://unpkg.com/three-globe@2.45.7/example/img/earth-day.jpg',
-            'https://aka.doubaocdn.com/s/WQnMqWD3bn': 'https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg',
-            'https://aka.doubaocdn.com/s/voNF2oRsFD': 'textures/earth_relief_2k.jpg',
-            'https://aka.doubaocdn.com/s/Gbk5ymFXPV': 'textures/earth_relief_2k.jpg',
-          }
-          for a, c in repl.items():
-              assert a in b, 'missing ' + a
-              b = b.replace(a, c)
-          open(p, 'w', encoding='utf-8').write(b)
-          PY
+      - name: fetch rebuilt bundle
+        run: curl -sL "https://aka.doubaocdn.com/s/392zpH9DyR" -o app.bundle.js
       - name: verify assets
         run: |
           ls -l index.html textures/earth_relief_2k.jpg app.bundle.js
@@ -40,5 +26,5 @@ jobs:
           git config user.name "geo-bot"
           git config user.email "bot@localhost"
           git add index.html textures/earth_relief_2k.jpg app.bundle.js
-          git commit -m "v29: durable surface assets and broken-image fallback" || echo "no changes"
+          git commit -m "v29: rebuilt bundle with dead-link fallback" || echo "no changes"
           git push
