@@ -1286,11 +1286,16 @@ button{transition-property:transform,background-color,border-color,color,box-sha
     var el=document.getElementById('loaderSub'); if(el)el.textContent=t;
     if(retry){ var l=document.getElementById('loader'); if(l)l.onclick=function(){location.reload();}; }
   }
-  /* 失效的图片链接不报错、不显示碎图：直接移除主图/缩略图 */
+  /* 失效的图片链接不报错、不显示碎图：直接移除主图/缩略图并清理空相册容器 */
   document.addEventListener('error',function(e){
     var t=e.target;
     if(t && t.tagName==='IMG'){
-      var b=t.closest&&t.closest('.dp-thumb'); if(b)b.remove(); else if(t.remove)t.remove();
+      var b=t.closest && t.closest('.dp-thumb');
+      if(b){ b.remove(); }
+      else if(t.remove){ t.remove(); }
+      document.querySelectorAll('.dp-gallery,.dp-photo-grid').forEach(function(g){
+        if(g && !g.querySelector('img')) g.remove();
+      });
       e.stopPropagation();
     }
   },true);
